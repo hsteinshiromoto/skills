@@ -32,7 +32,7 @@ When the user asks for a change to a skill, do all of these steps in the same tu
 
 - When a skill starts or stops using another skill or a tool, update the "Dependencies" section of `README.md` in the same commit.
 - When a skill loads another skill, keep fallback rules in the skill that loads it. The name of a skill can be different in claude.ai and in Claude Code. Example: `home-diy-job` loads `anthropic-skills:grill-me` and has its own intake rules for when `grill-me` is not available.
-- `grill-me` is not in this repository. Do not add it unless the user asks.
+- `grill-me` holds the output format only. It loads `mattpocock-skills:grilling` for the method. Do not copy the method into `grill-me`.
 - `purchase-research` Phase 0 has its own copy of the grill-me interview method. When the user changes the method in one skill, ask the user if the same change applies to the other skill.
 
 ## Writing style

@@ -9,6 +9,7 @@ The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.m
 | [`code_reviewer`](code_reviewer/SKILL.md) | Review the quality of code after you write it or change it. | None |
 | [`coding-standards`](coding-standards/SKILL.md) | The user's conventions: Unix philosophy, implementation style, Python rules, git branch names and a new `.gitignore`. | `sanity_check` skill, `uv`, `ruff` |
 | [`drawio-floorplan`](drawio-floorplan/SKILL.md) | Draw an architectural floor plan to scale in draw.io, update a plan, or read dimensions out of a sheet. | Python 3, draw.io |
+| [`grill-me`](grill-me/SKILL.md) | A relentless interview that sharpens a plan or a design. Each question is an AskUserQuestion dialog. | `mattpocock-skills:grilling`, AskUserQuestion tool |
 | [`home-diy-job`](home-diy-job/SKILL.md) | Plan a small home installation or repair in NSW: equipment, fasteners, parts, licensed-work check, safety, steps, time, cost and suppliers. | `grill-me` skill, web search |
 | [`humanize`](humanize/SKILL.md) | Remove the signs of AI writing from prose. | Python 3 |
 | [`jira`](jira/SKILL.md) | Create, update, transition, comment on, search and view Jira tickets. | Jira MCP server |
@@ -23,9 +24,11 @@ The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.m
 
 ### The grill-me skill
 
-`home-diy-job` loads the `grill-me` skill for its intake interview. `grill-me` is not in this repository. Install `grill-me` before you use `home-diy-job`.
+`home-diy-job` loads the `grill-me` skill for its intake interview. `grill-me` is in this repository.
 
 - `grill-me` asks each question in an AskUserQuestion dialog with three options and a free-text answer.
+- `grill-me` holds the output format only. It loads `mattpocock-skills:grilling` for the method: a design tree, worked in rounds. Install the mattpocock skills plugin, or `grill-me` has the format and no method.
+- The plugin also has a skill with the name `grill-me`. A plugin skill carries the prefix of its plugin, so `mattpocock-skills:grill-me` does not hide this one. The bare name `grill-me` is this skill.
 - If `grill-me` is not available, `home-diy-job` uses its own fallback rules. The intake still works, but the questions show as plain text.
 - `home-diy-job` names the skill `anthropic-skills:grill-me`. That is the name in claude.ai. In Claude Code, a personal skill has no prefix, so the name is `grill-me`. If Claude cannot find the skill by its name, it uses the fallback rules.
 
@@ -55,6 +58,15 @@ Required:
 - draw.io, to open the sheet that the scripts write.
 
 Read [`REFERENCE.md`](drawio-floorplan/REFERENCE.md) for the CLI invocations.
+
+### grill-me
+
+Required:
+
+- The AskUserQuestion tool. Each question of the interview is one dialog.
+- The `mattpocock-skills` plugin, for `mattpocock-skills:grilling`. `grill-me` replaces the output format of that skill and keeps its method.
+
+`disable-model-invocation` is set, so Claude does not load `grill-me` on its own. The "Agent Workflow" rule of the user's global `CLAUDE.md` makes it fire, or you run `/grill-me`.
 
 ### home-diy-job
 
@@ -162,6 +174,5 @@ for skill in skills/*/; do ln -s "$(pwd)/$skill" ~/.claude/skills/; done
 
 1. Make a ZIP file of each skill folder.
 2. Upload each ZIP file in the Skills section of the claude.ai settings.
-3. Upload `grill-me` too.
 
 A change in this repository does not update claude.ai. Upload the changed skill again after each change.
