@@ -9,6 +9,16 @@ Instructions for Claude when it works in this repository.
 - The folder name and the `name` field in the frontmatter must be the same.
 - `README.md` lists the skills, their dependencies and the install steps.
 
+## Update workflow
+
+When the user asks for a change to a skill, do all of these steps in the same turn. Do not wait for a second request to commit or push.
+
+1. Pull the newest `main` from `origin` before you change a file.
+2. Change the files. If the change affects a dependency, a tool or the install steps, update `README.md` in the same commit.
+3. Commit the change. Use the format in "Commits".
+4. Push the commit to `main` on `origin`.
+5. Make sure that the push succeeded. Tell the user the commit hash.
+
 ## SKILL.md rules
 
 - Start the file with YAML frontmatter. Use the fields `name` and `description`.
@@ -38,7 +48,7 @@ Instructions for Claude when it works in this repository.
 ## claude.ai copies
 
 - The user also keeps these skills in claude.ai. A change in this repository does not update claude.ai.
-- After you change a skill, tell the user to upload the changed skill to claude.ai again.
+- After you push a skill change, update the claude.ai copy too. If the session has the `propose_skills` tool, propose the same change with it. If not, tell the user to upload the changed skill to claude.ai again.
 
 ## Commits
 
