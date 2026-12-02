@@ -1,13 +1,23 @@
 # Skills
 
-Claude skills for home DIY jobs and purchase research. Each folder holds one skill. Each skill is one `SKILL.md` file.
+The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.md` file and the files that the skill reads.
 
 ## Skills
 
 | Skill | Use it for | Main dependencies |
 |---|---|---|
+| [`code_reviewer`](code_reviewer/SKILL.md) | Review the quality of code after you write it or change it. | None |
+| [`coding-standards`](coding-standards/SKILL.md) | The user's conventions: Unix philosophy, implementation style, Python rules, git branch names and a new `.gitignore`. | `sanity_check` skill, `uv`, `ruff` |
+| [`drawio-floorplan`](drawio-floorplan/SKILL.md) | Draw an architectural floor plan to scale in draw.io, update a plan, or read dimensions out of a sheet. | Python 3, draw.io |
 | [`home-diy-job`](home-diy-job/SKILL.md) | Plan a small home installation or repair in NSW: equipment, fasteners, parts, licensed-work check, safety, steps, time, cost and suppliers. | `grill-me` skill, web search |
+| [`humanize`](humanize/SKILL.md) | Remove the signs of AI writing from prose. | Python 3 |
+| [`jira`](jira/SKILL.md) | Create, update, transition, comment on, search and view Jira tickets. | Jira MCP server |
+| [`journal`](journal/SKILL.md) | Write a summary of the session into `journal/`. | None |
+| [`llm_council`](llm_council/SKILL.md) | Five advisors debate a decision and the chairman gives a recommendation. | Agent tool, `grill-me` method |
+| [`mr`](mr/SKILL.md) | Create, update, review, comment on, search and view pull requests and merge requests. | `gh` CLI, `glab` CLI, Atlassian MCP |
 | [`purchase-research`](purchase-research/SKILL.md) | Decide which product to buy: requirements interview, evidence-based research, shortlist, buy links, timing and a YouTube watch list. | AskUserQuestion tool, web search, web fetch |
+| [`sanity_check`](sanity_check/SKILL.md) | Run the tests of the current repository. | `Makefile` or `Justfile` in the repository |
+| [`ste_writing`](ste_writing/SKILL.md) | Rewrite prose into ASD-STE100 Simplified Technical English. | None |
 
 ## Dependencies
 
@@ -21,6 +31,31 @@ Claude skills for home DIY jobs and purchase research. Each folder holds one ski
 
 `purchase-research` does not load `grill-me`. Its Phase 0 has its own copy of the same interview method. When you change the method in one skill, check the other skill.
 
+`llm_council` uses the method of `grill-me`, not its format. The council members grill each other. They do not grill the user.
+
+### code_reviewer
+
+No external tool. The skill reads the code that changed.
+
+### coding-standards
+
+Required:
+
+- The `sanity_check` skill. The implementation rules end with a test run.
+- `uv`, for Python projects. Every Python command starts with `uv run`.
+- `ruff`. A PostToolUse hook runs it on each write of a `.py` file.
+
+The skill gets a new `.gitignore` from `https://raw.githubusercontent.com/hsteinshiromoto/ignore/refs/heads/main/.gitignore`.
+
+### drawio-floorplan
+
+Required:
+
+- Python 3. The helper scripts `scripts/floorplan.py` and `scripts/make_library.py` use only the standard library.
+- draw.io, to open the sheet that the scripts write.
+
+Read [`REFERENCE.md`](drawio-floorplan/REFERENCE.md) for the CLI invocations.
+
 ### home-diy-job
 
 Required:
@@ -32,6 +67,42 @@ Optional:
 
 - Image input: photos of labels, walls, brackets and the underside of a sink.
 - Code execution: calculations of quantities and lengths.
+
+### humanize
+
+Required:
+
+- Python 3, for the mechanical pass. The skill calls `python3 ~/.claude/skills/humanize/unslop.py FILE...`. The script uses only the standard library.
+
+`humanize` and `ste_writing` both change prose. `ste_writing` writes new text in a controlled language. `humanize` removes AI tells from text that exists.
+
+### jira
+
+Required:
+
+- A Jira MCP server that gives the `mcp__jira__*` tools. The skill calls `jira_get_issue`, `jira_search`, `jira_create_issue`, `jira_update_issue`, `jira_get_transitions`, `jira_transition_issue` and `jira_add_comment`.
+
+### journal
+
+No external tool. The skill writes `journal/YYYY-MM-DD.md` and `journal/summary.md` in the current repository.
+
+### llm_council
+
+Required:
+
+- The Agent tool. Each council member runs as a subagent.
+- The AskUserQuestion tool, for the chairman only. No council member can call it.
+
+### mr
+
+Required:
+
+- `gh`, for repositories on GitHub.
+- `glab`, for repositories on GitLab.
+
+Optional:
+
+- The Atlassian MCP, to read the Jira issue or the Confluence page that the request refers to.
 
 ### purchase-research
 
@@ -46,26 +117,43 @@ Optional:
 - Sub-agents (the Agent tool): fact look-ups during Phase 0 that run in parallel with the interview.
 - Memory: at the end, the skill offers to save the shortlist and criteria under `/areas/`.
 
+### sanity_check
+
+Required:
+
+- A `Makefile` or a `Justfile` in the repository under test. The `Makefile` is the source of truth when the two files disagree.
+
+### ste_writing
+
+No external tool.
+
 ## Personal content
 
-Both skills contain content for one user. Change this content before another person uses the skills.
+Some skills contain content for one user. Change this content before another person uses them.
 
 - `home-diy-job`: NSW rules and suppliers, and the "My tools" list of the tools that the user owns.
 - `purchase-research`: the "Who this is for" section, Australian retailers, AUD and Australian English.
+- `coding-standards`: the user's own conventions, and the URL of the user's `.gitignore` base.
+- `jira` and `mr`: the Jira site, the project key and the assignee are placeholders, because this repository is public. Set `<your-site>`, `<PROJECT>` and `<your-email>` before you use these two skills.
 
 ## Install
 
-### Claude Code
+### Claude Code with nix
+
+The user's nix configuration links each skill folder into `~/.claude/skills/`. The file is `modules/features/home/claude.nix` in `~/.config/nix`. It holds one `home.file.".claude/skills/<name>".source = repoSkill "<name>";` line for each folder. Add a line for a new folder, then rebuild.
+
+The links are out-of-store symlinks. A change in this repository takes effect in the next session. A rebuild is necessary only for a new folder or a deleted folder.
+
+### Claude Code without nix
 
 1. Clone this repository.
-2. Copy the skill folders into `~/.claude/skills/`.
-3. Copy `grill-me` into the same folder.
-4. Start a new Claude Code session.
+2. Link or copy the skill folders into `~/.claude/skills/`.
+3. Start a new Claude Code session.
 
 ```sh
 git clone https://github.com/hsteinshiromoto/skills.git
 mkdir -p ~/.claude/skills
-cp -R skills/home-diy-job skills/purchase-research ~/.claude/skills/
+for skill in skills/*/; do ln -s "$(pwd)/$skill" ~/.claude/skills/; done
 ```
 
 ### claude.ai

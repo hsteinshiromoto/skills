@@ -8,6 +8,8 @@ Instructions for Claude when it works in this repository.
 - Each skill has its own folder. The folder holds `SKILL.md` and any other files that the skill reads.
 - The folder name and the `name` field in the frontmatter must be the same.
 - `README.md` lists the skills, their dependencies and the install steps.
+- The user's nix configuration links each folder into `~/.claude/skills/`. The links are out-of-store symlinks, so an edit here changes the live skill in the next session.
+- A new folder needs a new line in `modules/features/home/claude.nix` of `~/.config/nix`, and a rebuild. Tell the user when a change adds or removes a folder.
 
 ## Update workflow
 
