@@ -8,7 +8,7 @@ The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.m
 |---|---|---|
 | [`code_reviewer`](code_reviewer/SKILL.md) | Review the quality of code after you write it or change it. | None |
 | [`coding-standards`](coding-standards/SKILL.md) | The user's conventions: Unix philosophy, implementation style, Python rules, git branch names and a new `.gitignore`. | `sanity_check` skill, `uv`, `ruff` |
-| [`drawio-floorplan`](drawio-floorplan/SKILL.md) | Draw an architectural floor plan to scale in draw.io, update a plan, or read dimensions out of a sheet. | Python 3, draw.io |
+| [`drawio-floorplan`](drawio-floorplan/SKILL.md) | Draw an architectural floor plan to scale in draw.io, check it against a brief, edit it with locks, or export it to PDF, DXF or GLB. | Python 3, draw.io |
 | [`grill-me`](grill-me/SKILL.md) | A relentless interview that sharpens a plan or a design. Each question is an AskUserQuestion dialog. | `mattpocock-skills:grilling`, AskUserQuestion tool |
 | [`home-diy-job`](home-diy-job/SKILL.md) | Plan a small home installation or repair in NSW: equipment, fasteners, parts, licensed-work check, safety, steps, time, cost and suppliers. | `grill-me` skill, web search, private `inventory` repository |
 | [`humanize`](humanize/SKILL.md) | Remove the signs of AI writing from prose. | Python 3 |
@@ -54,8 +54,10 @@ The skill gets a new `.gitignore` from `https://raw.githubusercontent.com/hstein
 
 Required:
 
-- Python 3. The helper scripts `scripts/floorplan.py` and `scripts/make_library.py` use only the standard library.
-- draw.io, to open the sheet that the scripts write.
+- Python 3. The helper scripts in `scripts/` use only the standard library: `floorplan.py` draws, `plan.py` checks, `finish.py` repairs and furnishes, `export.py` exports, and `make_library.py` builds the shape library.
+- draw.io desktop, to open the sheet and to export SVG, PNG and PDF. DXF and GLB need no other program.
+
+Run the tests with `uv run python -m unittest discover -s drawio-floorplan/scripts`. Two tests use `ezdxf` and `pygltflib` to read the exports back, and skip when those packages are not installed.
 
 Read [`REFERENCE.md`](drawio-floorplan/REFERENCE.md) for the CLI invocations.
 

@@ -35,6 +35,11 @@ WITNESS = "endArrow=none;dashed=1;html=1;strokeColor=#BFBFBF;strokeWidth=1;"
 OPENING = "endArrow=none;dashed=1;dashPattern=8 6;html=1;strokeWidth=3;"
 TEXT = "text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;"
 HAIRLINE = "endArrow=none;html=1;strokeColor=#262626;strokeWidth=1;"
+# A room tag is invisible apart from its label. `room=1` lets plan.py find it again.
+ROOM = (
+    "rounded=0;html=1;fillColor=none;strokeColor=none;align=left;verticalAlign=top;"
+    "spacingLeft=6;spacingTop=4;fontSize=9;fontColor=#404040;whiteSpace=wrap;room=1;"
+)
 
 
 @dataclass
@@ -97,17 +102,26 @@ def u(sheet: Sheet, cm: float) -> float:
     return cm / (sheet.scale * CM_PER_UNIT)
 
 
-def _cid(sheet: Sheet) -> str:
-    """Return the next unique cell id.
+def _cid(sheet: Sheet, name: str = "") -> str:
+    """Return the next unique cell id, or a stable id for a named element.
 
     Counted off the cell list rather than a field, so a view made by `at()` keeps
     numbering from where the master left off instead of restarting and colliding.
+    A named element gets the id `n:<name>`, which stays the same when other cells
+    are added or removed, so `plan.impact()` can compare two versions by name.
 
     Example:
         >>> _cid(new_sheet())
         'c1'
+        >>> _cid(new_sheet(), "Bedroom")
+        'n:Bedroom'
     """
-    return f"c{len(sheet.cells) + 1}"
+    if not name:
+        return f"c{len(sheet.cells) + 1}"
+    cid = f"n:{name}"
+    if any(f'id="{_esc(cid)}"' in cell for cell in sheet.cells):
+        raise ValueError(f"the name {name!r} is already on the sheet")
+    return cid
 
 
 def _esc(text: object) -> str:
@@ -120,29 +134,31 @@ def _esc(text: object) -> str:
     return html.escape(str(text), quote=True)
 
 
-def page_box(sheet: Sheet, px: float, py: float, pw: float, ph: float, style: str, label: str = "") -> str:
+def page_box(
+    sheet: Sheet, px: float, py: float, pw: float, ph: float, style: str, label: str = "", name: str = ""
+) -> str:
     """Place a vertex in page units. Use `<br>` in labels; `\\n` does not break.
 
     Example:
         >>> _ = page_box(new_sheet(), 0, 0, 10, 10, TEXT, "hi")
     """
-    i = _cid(sheet)
+    i = _cid(sheet, name)
     sheet.cells.append(
-        f'<mxCell id="{i}" value="{_esc(label)}" style="{style}" vertex="1" parent="1">'
+        f'<mxCell id="{_esc(i)}" value="{_esc(label)}" style="{style}" vertex="1" parent="1">'
         f'<mxGeometry x="{px:.2f}" y="{py:.2f}" width="{pw:.2f}" height="{ph:.2f}" as="geometry"/>'
         f"</mxCell>"
     )
     return i
 
 
-def box(sheet: Sheet, x: float, y: float, w: float, h: float, style: str, label: str = "") -> str:
+def box(sheet: Sheet, x: float, y: float, w: float, h: float, style: str, label: str = "", name: str = "") -> str:
     """Place a vertex sized in centimetres, relative to internal (0, 0).
 
     Example:
         >>> _ = box(new_sheet(), 0, 0, 10, 10, POCHE)
     """
     ox, oy = sheet.origin
-    return page_box(sheet, ox + u(sheet, x), oy + u(sheet, y), u(sheet, w), u(sheet, h), style, label)
+    return page_box(sheet, ox + u(sheet, x), oy + u(sheet, y), u(sheet, w), u(sheet, h), style, label, name)
 
 
 def page_line(sheet: Sheet, x1: float, y1: float, x2: float, y2: float, style: str) -> str:
@@ -178,22 +194,51 @@ def line(sheet: Sheet, x1: float, y1: float, x2: float, y2: float, style: str) -
     )
 
 
-def wall(sheet: Sheet, x: float, y: float, w: float, h: float) -> str:
+def wall(sheet: Sheet, x: float, y: float, w: float, h: float, name: str = "") -> str:
     """Draw a run of wall poché in centimetres.
 
     Example:
         >>> _ = wall(new_sheet(), 0, -10, 400, 10)
     """
-    return box(sheet, x, y, w, h, POCHE)
+    return box(sheet, x, y, w, h, POCHE, name=name)
 
 
-def furniture(sheet: Sheet, x: float, y: float, w: float, h: float, label: str) -> str:
+def room(sheet: Sheet, name: str, x: float, y: float, w: float, h: float, use: str = "") -> str:
+    """Tag a room by its internal faces, with its name, internal size and area.
+
+    The tag draws only its label, in the top-left corner. plan.py reads the tag
+    back to check reachability, windows and the brief, and to list the rooms.
+    `use` (for example "bedroom") selects the checks and the furniture for the
+    room. Call this before you draw the furniture, so the tag sits underneath.
+
+    Example:
+        >>> room(new_sheet(), "Bedroom", 0, 0, 300, 360, use="bedroom")
+        'n:Bedroom'
+    """
+    label = f"<b>{name}</b><br>{w:g} × {h:g}<br>{w * h / 10000:.2f} m²"
+    style = ROOM + (f"use={use};" if use else "")
+    return box(sheet, x, y, w, h, style, label, name)
+
+
+def _assumed(style: str, assumed: bool) -> str:
+    """Return the style with an orange outline when the piece is assumed.
+
+    Example:
+        >>> ASSUMED in _assumed(FURN, True)
+        True
+    """
+    return style.replace("strokeColor=#808080", f"strokeColor={ASSUMED}") if assumed else style
+
+
+def furniture(
+    sheet: Sheet, x: float, y: float, w: float, h: float, label: str, name: str = "", assumed: bool = False
+) -> str:
     """Draw a furniture or joinery footprint at its true size.
 
     Example:
         >>> _ = furniture(new_sheet(), 0, 0, 210, 140, "Sofa<br>210 × 140")
     """
-    return box(sheet, x, y, w, h, FURN, label)
+    return box(sheet, x, y, w, h, _assumed(FURN, assumed), label, name)
 
 
 DOOR_STENCIL = {
@@ -205,11 +250,14 @@ DOOR_STENCIL = {
 """Swing and hinge to stencil. Verified by export; `flipH`/`flipV` are ignored here."""
 
 
-def door_h(sheet: Sheet, x0: float, x1: float, y_wall: float, swing: str = "north", hinge: str = "west") -> None:
+def door_h(
+    sheet: Sheet, x0: float, x1: float, y_wall: float, swing: str = "north", hinge: str = "west", name: str = ""
+) -> None:
     """Draw a door in a horizontal wall, dimensioned outside-to-outside.
 
     `x0`/`x1` bound the whole assembly and `y_wall` is the wall's north face.
-    `swing` is "north" or "south", `hinge` is "west" or "east".
+    `swing` is "north" or "south", `hinge` is "west" or "east". `name` goes on
+    the leaf, so plan.py can lock and report the door by name.
 
     shortcut: horizontal walls only; for a door in a vertical wall, probe the
     stencil orientations first and add a `door_v` beside this.
@@ -222,14 +270,14 @@ def door_h(sheet: Sheet, x0: float, x1: float, y_wall: float, swing: str = "nort
     box(sheet, x1 - j, y_wall, j, t, HATCH)
     clear = (x1 - j) - (x0 + j)
     y0 = y_wall - clear if swing == "north" else y_wall + t
-    box(sheet, x0 + j, y0, clear, clear, DOOR_STENCIL[(swing, hinge)] + SWING)
+    box(sheet, x0 + j, y0, clear, clear, DOOR_STENCIL[(swing, hinge)] + SWING, name=name)
 
 
 WINDOW = "shape=mxgraph.floorplan.window;html=1;fillColor=#FFFFFF;strokeColor=#262626;"
 SLIDER = "shape=mxgraph.floorplan.doorSlidingGlass;html=1;fillColor=#FFFFFF;strokeColor=#262626;"
 
 
-def _in_vertical_wall(sheet: Sheet, style: str, x_wall: float, y0: float, y1: float) -> str:
+def _in_vertical_wall(sheet: Sheet, style: str, x_wall: float, y0: float, y1: float, name: str = "") -> str:
     """Place a wall-mounted stencil turned into a vertical wall run.
 
     Rotation keeps the bounding box centre, so the unrotated box is laid out with
@@ -241,43 +289,43 @@ def _in_vertical_wall(sheet: Sheet, style: str, x_wall: float, y0: float, y1: fl
     t = sheet.wall
     length = y1 - y0
     cx, cy = x_wall + t / 2, y0 + length / 2
-    return box(sheet, cx - length / 2, cy - t / 2, length, t, style + "rotation=90;")
+    return box(sheet, cx - length / 2, cy - t / 2, length, t, style + "rotation=90;", name=name)
 
 
-def window_h(sheet: Sheet, x0: float, x1: float, y_wall: float) -> str:
+def window_h(sheet: Sheet, x0: float, x1: float, y_wall: float, name: str = "") -> str:
     """Draw a window in a horizontal wall run.
 
     Example:
         >>> _ = window_h(new_sheet(), 0, 50, 0)
     """
-    return box(sheet, x0, y_wall, x1 - x0, sheet.wall, WINDOW)
+    return box(sheet, x0, y_wall, x1 - x0, sheet.wall, WINDOW, name=name)
 
 
-def window_v(sheet: Sheet, y0: float, y1: float, x_wall: float) -> str:
+def window_v(sheet: Sheet, y0: float, y1: float, x_wall: float, name: str = "") -> str:
     """Draw a window in a vertical wall run.
 
     Example:
         >>> _ = window_v(new_sheet(), 0, 50, 0)
     """
-    return _in_vertical_wall(sheet, WINDOW, x_wall, y0, y1)
+    return _in_vertical_wall(sheet, WINDOW, x_wall, y0, y1, name)
 
 
-def sliding_door_h(sheet: Sheet, x0: float, x1: float, y_wall: float) -> str:
+def sliding_door_h(sheet: Sheet, x0: float, x1: float, y_wall: float, name: str = "") -> str:
     """Draw a sliding glass door in a horizontal wall run.
 
     Example:
         >>> _ = sliding_door_h(new_sheet(), 0, 200, 0)
     """
-    return box(sheet, x0, y_wall, x1 - x0, sheet.wall, SLIDER)
+    return box(sheet, x0, y_wall, x1 - x0, sheet.wall, SLIDER, name=name)
 
 
-def sliding_door_v(sheet: Sheet, y0: float, y1: float, x_wall: float) -> str:
+def sliding_door_v(sheet: Sheet, y0: float, y1: float, x_wall: float, name: str = "") -> str:
     """Draw a sliding glass door in a vertical wall run.
 
     Example:
         >>> _ = sliding_door_v(new_sheet(), 0, 200, 0)
     """
-    return _in_vertical_wall(sheet, SLIDER, x_wall, y0, y1)
+    return _in_vertical_wall(sheet, SLIDER, x_wall, y0, y1, name)
 
 
 def sliding_v(sheet: Sheet, x: float, y0: float, y1: float, depth: float) -> None:
@@ -374,7 +422,7 @@ def title_block(
     Example:
         >>> title_block(new_sheet(), 0, 0, 800, 200, "PLAN", ["1:25"], ["1. a", "2. b"])
     """
-    page_box(sheet, x, y, w, h, "rounded=0;html=1;fillColor=none;strokeColor=#262626;")
+    page_box(sheet, x, y, w, h, "rounded=0;html=1;fillColor=none;strokeColor=#262626;", name="Title block")
     page_box(sheet, x + 16, y + 12, w - 32, 26, f"{TEXT}align=left;fontSize=16;fontStyle=1;", title)
     for k, sub in enumerate(subtitles):
         page_box(sheet, x + 16, y + 40 + k * 20, w - 32, 18, f"{TEXT}align=left;fontSize=10;fontColor=#595959;", sub)
@@ -399,7 +447,9 @@ def scale_bar(sheet: Sheet, x: float, y: float, step: float = 50.0, steps: int =
     Example:
         >>> scale_bar(new_sheet(), 0, 0)
     """
-    page_box(sheet, x, y - 18, 300, 14, f"{TEXT}align=left;fontSize=9;fontColor=#404040;", "SCALE BAR (cm)")
+    page_box(
+        sheet, x, y - 18, 300, 14, f"{TEXT}align=left;fontSize=9;fontColor=#404040;", "SCALE BAR (cm)", "Scale bar"
+    )
     for k in range(steps):
         fill = "#262626" if k % 2 == 0 else "#FFFFFF"
         page_box(
@@ -529,40 +579,79 @@ def stencil_style(name: str) -> str:
     return f"shape=mxgraph.floorplan.{shape};html=1;{skin}"
 
 
-def stencil(sheet: Sheet, name: str, x: float, y: float, rotate: int = 0, label: str = "") -> str:
+FRONT = {0: "south", 90: "west", 180: "north", 270: "east"}
+"""Rotation to the side a piece faces. At 0 degrees the back of a piece is north."""
+
+
+def stencil(
+    sheet: Sheet,
+    item: str,
+    x: float,
+    y: float,
+    rotate: int = 0,
+    label: str = "",
+    name: str = "",
+    assumed: bool = False,
+) -> str:
     """Place a catalogue item at its canonical size, in centimetres.
 
-    `rotate` turns the footprint in 90 degree steps; its width and depth swap for
-    90 and 270 so the drawn footprint stays true.
+    `rotate` turns the footprint clockwise in 90 degree steps. (x, y) is the
+    top-left corner of the turned footprint, and its width and depth swap for 90
+    and 270. At 0 the back of the piece is north. `name` gives the piece a stable
+    id. `assumed` draws the outline orange, for a piece that nobody surveyed.
+
+    draw.io turns a cell about its centre and keeps the unturned size in the
+    geometry, so a turned stencil keeps its own size, centred on the footprint.
 
     Example:
         >>> _ = stencil(new_sheet(), "Bathtub", 0, 0)
     """
-    _, w, d = STENCILS[name]
-    if rotate % 180:
-        w, d = d, w
-    style = stencil_style(name) + (f"rotation={rotate};" if rotate else "")
-    if STENCILS[name][0] is None:
-        return (
-            wardrobe(sheet, x, y, w, d, label or name)
-            if "Wardrobe" in name
-            else box(sheet, x, y, w, d, style, label or f"{name}<br>{w:g} × {d:g}")
-        )
-    return box(sheet, x, y, w, d, style, label)
+    _, w0, d0 = STENCILS[item]
+    w, d = (d0, w0) if rotate % 180 else (w0, d0)
+    style = _assumed(stencil_style(item), assumed)
+    if STENCILS[item][0] is None:
+        if "Wardrobe" in item:
+            return wardrobe(sheet, x, y, w, d, label or item, name, assumed, FRONT[rotate % 360])
+        return box(sheet, x, y, w, d, style, label or f"{item}<br>{w:g} × {d:g}", name)
+    if rotate % 360:
+        style += f"rotation={rotate % 360};"
+    return box(sheet, x + (w - w0) / 2, y + (d - d0) / 2, w0, d0, style, label, name)
 
 
-def wardrobe(sheet: Sheet, x: float, y: float, w: float, d: float, label: str = "") -> str:
+def wardrobe(
+    sheet: Sheet,
+    x: float,
+    y: float,
+    w: float,
+    d: float,
+    label: str = "",
+    name: str = "",
+    assumed: bool = False,
+    front: str = "south",
+) -> str:
     """Draw a wardrobe as a carcass with two sliding panels on its front face.
 
     draw.io's Floorplans set has no wardrobe, so this is drawn from primitives.
-    The front face is the south side; rotate the result to face another way.
+    `w` and `d` are the footprint along x and y. `front` is the side the panels
+    are on: "north", "east", "south" or "west".
 
     Example:
         >>> _ = wardrobe(new_sheet(), 0, 0, 100, 60)
+        >>> _ = wardrobe(new_sheet(), 0, 0, 60, 100, front="west")
     """
     door = 8.5
-    carcass = box(sheet, x, y, w, d - door, FURN, label or f"Wardrobe<br>{w:g} × {d:g}")
-    half = w / 2
-    box(sheet, x, y + d - door, half + 5, door / 2, PANEL_BACK)
-    box(sheet, x + half - 5, y + d - door / 2, half + 5, door / 2, PANEL_FRONT)
+    text = label or f"Wardrobe<br>{w:g} × {d:g}"
+    style = _assumed(FURN, assumed)
+    if front in ("north", "south"):
+        half = w / 2
+        cy, back, face = (y, y + d - door, y + d - door / 2) if front == "south" else (y + door, y + door / 2, y)
+        carcass = box(sheet, x, cy, w, d - door, style, text, name)
+        box(sheet, x, back, half + 5, door / 2, PANEL_BACK)
+        box(sheet, x + half - 5, face, half + 5, door / 2, PANEL_FRONT)
+        return carcass
+    half = d / 2
+    cx, back, face = (x, x + w - door, x + w - door / 2) if front == "east" else (x + door, x + door / 2, x)
+    carcass = box(sheet, cx, y, w - door, d, style, text, name)
+    box(sheet, back, y, door / 2, half + 5, PANEL_BACK)
+    box(sheet, face, y + half - 5, door / 2, half + 5, PANEL_FRONT)
     return carcass
