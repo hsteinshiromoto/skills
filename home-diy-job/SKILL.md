@@ -182,4 +182,11 @@ Use this list for the "HAVE", "BUY" or "HIRE" status. If a tool is not in this l
   - Uses 2 x AAA (LR03) batteries, about 10,000 measurements. The laser switches off after 20 s. The tool switches off after 5 min. Operating temperature: –10 °C to +40 °C.
   - Use it for: room sizes, ceiling height, wall and floor area for paint or material quantities, and set-out distances from a wall (continuous measurement).
   - Do not use it to find studs or to mark level lines. Use the GMS 120 and the GLL 2-10 for these.
+- Brass pump and valve adaptor set, 17 pieces (Amazon AU: https://amzn.asia/d/0eXYXRzf), bought 12/2026: HAVE. The product page was not readable. The contents below come from a photo of the set:
+  - Presta-to-Schrader (car valve) adaptors, qty 4: short brass body. One end has a knurled ring and an internal thread. The other end has a Schrader thread. Tested on a Presta tube 12/2026. Use them to inflate a Presta valve with a car-type pump head.
+  - Before you install a Presta adaptor, turn the Presta tip nut counterclockwise until it stops and push the tip for 1 s. The adaptor does not open the valve. Tighten the adaptor by hand only. Remove the adaptor after you inflate, then close the tip nut.
+  - Ball inflation needles, qty 2
+  - Cone nozzles for inflatables (air beds, pool toys), qty 6: 4 black plastic, 2 brass with an O-ring
+  - Brass adaptors that are not identified, qty 4: 2 with a knurled collar in the middle and a plain tube at one end, 2 with an O-ring and a small thread. VERIFY the type before you use them.
+  - Black plastic valve cap, qty 1
 - Hand tools: not listed yet
