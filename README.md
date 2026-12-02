@@ -144,6 +144,8 @@ The user's nix configuration links each skill folder into `~/.claude/skills/`. T
 
 The links are out-of-store symlinks. A change in this repository takes effect in the next session. A rebuild is necessary only for a new folder or a deleted folder.
 
+A home-manager activation step clones this repository into `~/Projects/skills` when the folder is not there, so a new host needs no manual clone. The step does not pull. This repository is a working tree, and an automatic pull on each rebuild can fight a change that you did not commit.
+
 ### Claude Code without nix
 
 1. Clone this repository.
