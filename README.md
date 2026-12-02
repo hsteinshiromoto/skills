@@ -10,7 +10,7 @@ The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.m
 | [`coding-standards`](coding-standards/SKILL.md) | The user's conventions: Unix philosophy, implementation style, Python rules, git branch names and a new `.gitignore`. | `sanity_check` skill, `uv`, `ruff` |
 | [`drawio-floorplan`](drawio-floorplan/SKILL.md) | Draw an architectural floor plan to scale in draw.io, update a plan, or read dimensions out of a sheet. | Python 3, draw.io |
 | [`grill-me`](grill-me/SKILL.md) | A relentless interview that sharpens a plan or a design. Each question is an AskUserQuestion dialog. | `mattpocock-skills:grilling`, AskUserQuestion tool |
-| [`home-diy-job`](home-diy-job/SKILL.md) | Plan a small home installation or repair in NSW: equipment, fasteners, parts, licensed-work check, safety, steps, time, cost and suppliers. | `grill-me` skill, web search |
+| [`home-diy-job`](home-diy-job/SKILL.md) | Plan a small home installation or repair in NSW: equipment, fasteners, parts, licensed-work check, safety, steps, time, cost and suppliers. | `grill-me` skill, web search, private `inventory` repository |
 | [`humanize`](humanize/SKILL.md) | Remove the signs of AI writing from prose. | Python 3 |
 | [`jira`](jira/SKILL.md) | Create, update, transition, comment on, search and view Jira tickets. | Jira MCP server |
 | [`journal`](journal/SKILL.md) | Write a summary of the session into `journal/`. | None |
@@ -74,6 +74,7 @@ Required:
 
 - The `grill-me` skill, loaded with the Skill tool. The skill has fallback rules.
 - Web search and web fetch: product specifications, installation manuals, NSW rules and supplier prices.
+- Read access to the private repository `hsteinshiromoto/inventory`. The skill reads the user's tools from the `diy/` cards. It uses a local clone, the `gh` CLI, a tool that adds a repository to the session, or a GitHub connector. Without access, the skill asks the user for their tools in the intake.
 
 Optional:
 
@@ -143,7 +144,7 @@ No external tool.
 
 Some skills contain content for one user. Change this content before another person uses them.
 
-- `home-diy-job`: NSW rules and suppliers, and the "My tools" list of the tools that the user owns.
+- `home-diy-job`: NSW rules and suppliers, and the name of the private repository that holds the user's tools (`hsteinshiromoto/inventory`). The tool list is not in this repository.
 - `purchase-research`: the "Who this is for" section, Australian retailers, AUD and Australian English.
 - `coding-standards`: the user's own conventions, and the URL of the user's `.gitignore` base.
 - `jira` and `mr`: the Jira site, the project key and the assignee are placeholders, because this repository is public. Set `<your-site>`, `<PROJECT>` and `<your-email>` before you use these two skills.

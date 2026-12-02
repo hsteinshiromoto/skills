@@ -45,7 +45,7 @@ When the user asks for a change to a skill, do all of these steps in the same tu
 ## Public content
 
 - Do not commit secrets, tokens, account numbers, home addresses, private phone numbers or family details.
-- The "My tools" list in `home-diy-job` is personal on purpose. Keep it.
+- Do not put the user's tools in `home-diy-job`. The tool list is in the private repository `hsteinshiromoto/inventory`. Add a new tool there as a card.
 
 ## claude.ai copies
 

@@ -18,10 +18,11 @@ Write in ASD-STE100 Simplified Technical English. Use active voice and short sen
 ## Workflow
 
 1. Identify the job and the job type (wall fixing, door hardware, plumbing fixture, other).
-2. Do the intake as a grill-me interview (see "Intake"). Do not give the lists before the user confirms the job details.
-3. Do the licensed-work check (see "NSW licensed work").
-4. Do the research (see "Research and suppliers").
-5. Give the output (see "Output").
+2. Read the inventory of the user's tools (see "My tools").
+3. Do the intake as a grill-me interview (see "Intake"). Do not give the lists before the user confirms the job details.
+4. Do the licensed-work check (see "NSW licensed work").
+5. Do the research (see "Research and suppliers").
+6. Give the output (see "Output").
 
 ## Intake
 
@@ -48,7 +49,7 @@ Put these questions in the first round if the answer is not known:
 
 1. Does the user own the home, rent it, or live in a strata building? (A tenant needs landlord permission. Strata by-laws can control drilling and external changes.)
 2. When was the home built or last renovated? (Before 1990: asbestos risk. See "Safety".)
-3. Which tools does the user have that are not in "My tools"?
+3. Which tools for this job does the user have that are not in the inventory (see "My tools")?
 
 Use these job-type questions as the start of the design tree:
 
@@ -90,7 +91,7 @@ Give the result as a chat reply. The user reads it on a phone. Use short lists, 
 Use this order:
 
 1. **Licensed work**: only if the job has licensed tasks.
-2. **Equipment**: item, size or specification, and the status "HAVE", "BUY" or "HIRE". Use "My tools" for the status. Include PPE (safety glasses, dust mask P2, gloves, hearing protection).
+2. **Equipment**: item, size or specification, and the status "HAVE", "BUY" or "HIRE". Use the inventory for the status (see "My tools"). Include PPE (safety glasses, dust mask P2, gloves, hearing protection).
 3. **Fasteners**: type, material or finish, size, quantity, pack size to buy, and the product name. Example: "Coach screw, zinc, M8 x 65 mm, qty 4, buy pack of 10, <product name>".
 4. **Parts and materials**: each part with the model, size and quantity.
 5. **Safety**: the hazards for this job and how to control them.
@@ -136,62 +137,26 @@ Fasteners:
 
 ## My tools
 
-Use this list for the "HAVE", "BUY" or "HIRE" status. If a tool is not in this list, ask the user in the intake. When the user tells you about a new tool, offer to update this list.
+The list of the tools that the user owns is in the private GitHub repository `hsteinshiromoto/inventory`. This skill is in a public repository. Do not copy the content of the inventory into this skill, a public repository or a commit outside the inventory.
 
-- Milwaukee M18FID30 M18 FUEL Gen 4 1/4" hex impact driver (tool only): HAVE
-- Milwaukee M18FPD30 M18 FUEL Gen 4 13 mm hammer drill driver (tool only): HAVE
-- Milwaukee M18FHZ-0 M18 FUEL HACKZALL reciprocating saw: HAVE
-- Milwaukee M18FMT-0 M18 FUEL oscillating multi-tool (tool only, Australia and New Zealand stock), bought 11/2026: HAVE. 10,000–20,000 OPM. Oscillation angle 4.2°. 10-step speed dial with Auto-Load. Tool-free blade change with a lever and a hand-tightened bolt.
-  - Blade fit: universal (OIS) and OPEN-LOK blades fit. Plain Starlock blades fit. Starlock Plus and Starlock Max blades do not fit.
-  - Included accessories: 1 HCS wood cutting blade, triangle sanding pad with 5 sanding sheets, blade adapter, depth stop, dust extraction adapter, accessory box. The user has no other multi-tool blades yet. Replacement sanding sheets: 89 mm triangle, hook and loop (VERIFY BEFORE YOU BUY).
-  - Use it for: plunge cuts in plasterboard and timber, flush cuts (trim, door jamb undercut), metal cuts with a carbide blade, grout and sealant removal, and sanding of corners, edges and small areas.
-  - Do not use it for long straight cuts or for large flat areas. Use a circular saw, a jigsaw or a random orbital sander for these.
-  - Bought from Amazon, which is not an authorised Milwaukee seller. The Milwaukee warranty may not apply. Send fault claims to the Amazon seller.
-- Milwaukee M18 batteries: HAVE, qty 3 (models not listed yet)
-- Milwaukee M18 impact wrench: PLANNED
-- Ryobi ONE+ tools: HAVE (models not listed yet)
-- Bosch Professional GLL 2-10 cross-line laser level kit with tripod (06159940K9): HAVE. Red lines: 1 horizontal and 1 vertical. Working range 10 m. Accuracy ±0.3 mm/m. Self-levelling range ±4°. IP54. Tripod thread 1/4" and 5/8". Uses 3 x AA batteries. Use it to mark level and plumb lines indoors (TV mounts, shelves, cabinets).
-- Bosch V-Line TiN drill and screwdriver bit set, 91 pieces (2 607 017 195): HAVE. Drill bits have round (cylinder) shanks, not SDS. Contents:
-  - HSS-TiN metal drill bits, qty 11: 2, 2, 2.5, 3, 3, 3.5, 4, 5, 6, 7, 8 mm
-  - Carbide-tipped masonry drill bits, qty 11: 3, 4, 5, 5, 5.5, 5.5, 6, 6, 7, 8, 10 mm
-  - Wood drill bits with centring tip, qty 8: 3, 4, 5, 6, 6, 7, 8, 10 mm
-  - Screwdriver bits 25 mm, qty 34: PH 0/0/1/1/2/2/3/3, PZ 0/0/1/1/2/2/3/3, slotted 3/5/5/7, Torx T10/10/15/15/20/20/25/25/30/40, hex 3/5/5/6
-  - Screwdriver bits 50 mm, qty 15: PH 0/1/2/3, PZ 0/1/2/3, slotted 6, Torx T10/15/20/25, hex 5/6
-  - Nut setters, hex shank, qty 8: 6, 7, 8, 9, 10, 11, 12, 13 mm
-  - Magnetic universal bit holder, qty 1
-  - Countersink bit, qty 1
-  - Ratchet screwdriver handle, qty 1
-  - Telescopic magnetic pick-up tool, 650 mm, qty 1
-- Bosch GMS 120 wall scanner (stud and cable detector), North American version 3 601 K81 010, made 06/2020: HAVE. Modes: wood, metal, live AC wire. Centre finder and marking hole. Uses 1 x 9 V battery (6LR61). Maximum detection depth:
-  - Ferrous metal (steel): 120 mm
-  - Non-ferrous metal (copper): 80 mm
-  - Live wire: 50 mm. The Bosch manual for 3 601 K81 0.. gives 110–230 V. Detection depth is lower for wires that are not live.
-  - Wood: 38 mm (Bosch data for the international version)
-  - Use it to find studs, cables and pipes before the user drills. In steel-stud walls, use metal mode to find the studs.
-  - The detector may not find all objects. Wood mode can show water-filled pipes. The label says: shut off services before you drill or cut into a wall.
-- Little Giant Flip-N-Lite 4-step platform ladder, aluminium (Bunnings I/N 0377019): HAVE. Highest standing level (platform): 1.15 m. Load rating: 150 kg (Bunnings lists "Type IA, 150 kg"). Weight: about 6.5 kg. Tool tray top cap. Folds flat for storage.
-  - AS/NZS 1892 rating: AU/NZ retailers list the 4-step model as AS/NZS 1892 industrial 150 kg. Check the label on the ladder.
-  - Maximum reach height: not published for this model. VERIFY on the label or in the manual.
-  - Use it for high wall work and ceiling work (ceiling fixings, laser lines near the ceiling).
-  - Stand only on the steps or the platform. Do not stand on the top cap or the tool tray.
-- Bosch UniversalDistance 30 digital laser measure (3 603 F72 501, made 05/2025): HAVE. No Bluetooth.
-  - Range: 0.05–30 m. Accuracy: ±2.0 mm in good conditions, up to ±4 mm in bright light or on poor targets. Smallest display unit: 1 mm.
-  - Functions: length, area, volume, continuous measurement (shows minimum and maximum), addition and subtraction, 10 memory locations.
-  - Reference level: rear edge (for example, against a wall) or front edge (for example, from a table edge). Check the reference level icon on the display before you measure.
-  - Laser: red, 635 nm, < 1 mW, Class 2. Do not look into the beam. Do not aim the beam at people or animals.
-  - Uses 2 x AAA (LR03) batteries, about 10,000 measurements. The laser switches off after 20 s. The tool switches off after 5 min. Operating temperature: –10 °C to +40 °C.
-  - Use it for: room sizes, ceiling height, wall and floor area for paint or material quantities, and set-out distances from a wall (continuous measurement).
-  - Do not use it to find studs or to mark level lines. Use the GMS 120 and the GLL 2-10 for these.
-- Brass pump and valve adaptor set, 16 pieces (Amazon AU: https://amzn.asia/d/0eXYXRzf), bought 12/2026: HAVE. Data comes from the product gallery and a photo of the set. The listing uses SV for Presta, DV for Dunlop and AV for Schrader (car valve).
-  - Valve adaptors. They connect to the tyre valve:
-    - SV/DV adaptor, qty 4: 15 mm long. The knurled end is 10 mm wide, with an internal thread and a rubber seal. The other end has a 7 mm Schrader external thread. It fits Presta (SV) and Dunlop (DV) valves, because both valves have the same tip thread. Use it to inflate with a car-type pump head. Tested on a Presta tube 12/2026.
-    - Before you install the SV/DV adaptor on a Presta valve, turn the tip nut counterclockwise until it stops and push the tip for 1 s. The adaptor does not open the valve. Tighten the adaptor by hand only. Remove it after you inflate, then close the tip nut.
-    - SV adaptor with a knurled collar, qty 2: 25 mm long. One end is a plain 7 mm tube. The other end has a 4 mm thread. The listing labels it SV but does not show how to use it. VERIFY before use.
-    - AV adaptor with an O-ring, qty 2: 18 mm long. The knurled end is 10 mm wide. The other end has a 4 mm thread with a rubber O-ring. The listing labels it AV but does not show how to use it. VERIFY before use.
-  - Pump nozzles. They connect to the pump:
-    - Ball inflation needles, qty 2: 37 mm long, 7 mm thread. For sports balls. Wet the needle before you push it into the ball valve.
-    - Long black plastic cone nozzles, qty 2: 42 mm long, 5 mm tip, 7 mm thread. For inflatables with small valves (pool rings, balloons).
-    - Short black plastic cone nozzles, qty 2: 28 mm long, 8 mm tip, 7 mm thread. For inflatables with larger valves (air beds, pool floats).
-    - Brass cone nozzles with an O-ring, qty 2: 26 mm long, 4 mm thread. For inflatables.
-    - The 7 mm thread fits a car-type (Schrader) pump head. The 4 mm thread needs a pump outlet with a matching small thread. VERIFY the outlet thread of the pump before you use a 4 mm part.
-- Hand tools: not listed yet
+Read the inventory before the first intake round. Use the first method that works:
+
+1. A local clone (for example `~/Projects/inventory`): run `git -C <path> pull --ff-only`. If the pull fails, use the local files and tell the user that the list can be old.
+2. The `gh` CLI: run `gh repo clone hsteinshiromoto/inventory "${TMPDIR:-/tmp}/inventory" -- --depth 1`.
+3. A tool that adds a repository to the session (for example `add_repo` in a Claude cloud session): add `hsteinshiromoto/inventory` with read access, then clone it.
+4. A GitHub connector: read the files in `diy/` of `hsteinshiromoto/inventory`.
+5. If no method works, tell the user in one sentence that you cannot read the inventory. Then ask for the tools in the intake.
+
+Use the inventory as follows:
+
+- `MOC - DIY Tools.md` lists the DIY cards by group. Each card in `diy/` is one tool or one set.
+- To list all tools with their status, run `grep -H -E '^(title|status|quantity):' diy/*.md`.
+- Read the full card of each tool that the job needs. The card holds the specifications, the uses, the accessories and the safety notes.
+- Set the equipment status from the `status` field of the card:
+  - `have`: HAVE.
+  - `planned`, `broken`, `lent` or `disposed`: the tool is not available. Give BUY or HIRE and the card status. Example: "BUY (card status: planned)".
+- If a tool for the job has no card, ask the user in the intake.
+- If a card field that the job needs has the value `not recorded`, ask the user in the intake.
+- Do not show the full inventory in the reply. Show only the tools that the job needs.
+
+When the user tells you about a new tool, offer to add a card to the inventory. Follow `CLAUDE.md` in the inventory repository. Do not add the tool to this skill.
