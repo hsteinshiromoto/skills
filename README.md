@@ -1,5 +1,9 @@
 # Skills
 
+> **This repository is archived. The skills moved to [hsteinshiromoto/ai](https://github.com/hsteinshiromoto/ai) on 2026-12-03, under [`skills/`](https://github.com/hsteinshiromoto/ai/tree/main/skills). Work on them there.**
+>
+> The history did not move with them, and it could not: `ai` uses the sha256 object format and this repository uses sha1, and git cannot fetch between object formats. The history of each skill up to 2026-12-03 is here, and it stays readable.
+
 The user's Claude skills. Each folder holds one skill. Each skill has a `SKILL.md` file and the files that the skill reads.
 
 ## Skills
